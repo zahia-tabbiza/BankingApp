@@ -6,7 +6,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 @Schema(description = "Schéma d'un client")
-public record ClientDTO(@Schema(description = "ID du client", example = "01ARZ3N....")
+public record ClientDTO(
+                        @Schema(description = "ID du client", example = "01ARZ3N....")
 
                         String id,
 

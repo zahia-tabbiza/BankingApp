@@ -1,10 +1,9 @@
 package com.AppliBanque.Appli.domain.usecase;
 import com.AppliBanque.Appli.domain.exception.ClientAlreadyExistsException;
-import com.AppliBanque.Appli.domain.model.ClientId;
+import com.AppliBanque.Appli.domain.model.Id;
 import com.AppliBanque.Appli.domain.port.ClientRepository;
 import com.AppliBanque.Appli.domain.model.Client;
 import com.AppliBanque.Appli.domain.model.Client.Name;
-import java.util.List;
 
 public class CreateClient {
     private final ClientRepository clientRepository;
@@ -19,7 +18,7 @@ public class CreateClient {
             throw new ClientAlreadyExistsException("Le client "+ firstName.value() + " " + lastName.value() + " existe déjà");
         }
 
-        Client client =  new Client (ClientId.generate(), firstName, lastName);
+        Client client =  new Client (Id.generateId(), firstName, lastName);
         return clientRepository.save(client);
     }
 

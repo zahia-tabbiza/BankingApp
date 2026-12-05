@@ -2,7 +2,7 @@
 package com.AppliBanque.Appli.infrastructure.driven.jdbc;
 
 import com.AppliBanque.Appli.domain.model.Client;
-import com.AppliBanque.Appli.domain.model.ClientId;
+import com.AppliBanque.Appli.domain.model.Id;
 import com.AppliBanque.Appli.domain.model.Client.Name;
 import com.AppliBanque.Appli.domain.port.ClientRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +25,7 @@ public class JdbcRepository implements ClientRepository {
 
     private static final RowMapper<Client> MAPPER = (rs, rowNum) ->
             new Client(
-                    new ClientId(rs.getString("id")),
+                    new Id(rs.getString("id")),
                     new Name(rs.getString("firstName")),
                     new Name(rs.getString("lastName"))
             );
@@ -50,6 +50,7 @@ public class JdbcRepository implements ClientRepository {
                 """
                 INSERT INTO client (id, "firstName", "lastName")
                 VALUES (:id, :firstName, :lastName)
+                ON CONFLICT (id) DO NOTHING
                 """,
                 Map.of(
                         "id", newClient.id().value(),
@@ -68,8 +69,8 @@ public class JdbcRepository implements ClientRepository {
                 """
                 SELECT COUNT(*)
                 FROM client
-                WHERE "firstName" = :firstName
-                  AND "lastName" = :lastName
+                WHERE lower("firstName") = lower(:firstName)
+                  AND lower("lastName") = lower(:lastName)
                 """,
                 Map.of(
                         "firstName", firstName.value(),
@@ -80,4 +81,19 @@ public class JdbcRepository implements ClientRepository {
 
         return exists != null && exists > 0;
     }
+
+    @Override
+    public boolean existsById(Id ownerId) {
+        Integer exists = jdbcTemplate.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM client
+                WHERE "id" = :ownerId
+                """,
+                Map.of("ownerId", ownerId.value()),
+                Integer.class
+                );
+        return exists == null || exists <= 0;
+    }
+
 }

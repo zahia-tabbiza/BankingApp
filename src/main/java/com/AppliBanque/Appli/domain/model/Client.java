@@ -1,9 +1,7 @@
 package com.AppliBanque.Appli.domain.model;
-
-
 import java.util.Objects;
 
-public record Client (ClientId id, Name firstName, Name lastName){
+public record Client (Id id, Name firstName, Name lastName){
     public Client {
         Objects.requireNonNull(id, "id is required");
         Objects.requireNonNull(lastName, "lastName is required");

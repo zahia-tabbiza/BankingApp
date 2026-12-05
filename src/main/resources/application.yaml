@@ -1,17 +1,25 @@
 spring:
   application:
     name: Appli
+
   datasource:
     url: jdbc:postgresql://localhost:5432/bankdb
     username: myName
     password: myPassword
     driver-class-name: org.postgresql.Driver
+
   liquibase:
     change-log: classpath:/db/changelog/db.changelog-master.yaml
+
   jpa:
     hibernate:
       ddl-auto: validate
     show-sql: true
+
   sql:
     init:
       mode: never
+security:
+  jwt:
+    secret: your-secret-key-change-this-in-production-min-256-bits
+    expiration-seconds: 3600

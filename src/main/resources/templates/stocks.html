@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cours de bourse - Application bancaire</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>[x-cloak] { display: none !important; }</style>
+    <script defer th:src="@{/js/stocks.js}"></script>
+    <script defer th:src="@{/js/app.js}"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body x-data="stocksData()" x-cloak>
+<nav class="navbar">
+    <div><a href="/" class="logo">Mon application bancaire</a></div>
+    <ul class="nav-links">
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/accounts">Mes comptes</a></li>
+        <li><a href="/stocks">Cours de bourse</a></li>
+        <li><a href="#">À propos</a></li>
+        <li><button type="button" class="nav-logout" @click="logout()">
+            Déconnexion
+        </button></li>
+    </ul>
+    <div class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="login-error" x-show="error" x-text="error"></div>
+
+    <h1>Cours de bourse</h1>
+
+    <div class="notice-subtle" x-show="loading">
+        Chargement...
+    </div>
+
+    <div x-show="!loading && !error">
+
+        <div class="summary">
+            <div class="summary-card">
+                <p class="summary-label">Nombre d'actions</p>
+                <p class="summary-value" x-text="stocks.length"></p>
+            </div>
+
+            <div class="summary-card" x-show="priciest">
+                <p class="summary-label">Action la plus chère</p>
+                <p class="summary-value" x-text="priciest ? priciest.symbol : ''"></p>
+            </div>
+        </div>
+
+        <h2 class="section-title">Toutes les actions</h2>
+
+        <ul class="accountList" x-show="stocks.length > 0">
+            <template x-for="stock in stocks" :key="stock.id">
+                <li class="listItem">
+                    <p x-text="stock.symbol"></p>
+                    <p>
+                        <span x-text="formatEuro(stock.price)"></span>
+                        <span class="variation" :class="variationClass(stock)" x-text="formatPercent(stock.variation)"></span>
+                    </p>
+                    <p x-text="stock.name"></p>
+                </li>
+            </template>
+        </ul>
+
+        <p class="notice-subtle" x-show="stocks.length === 0">
+            Aucune action disponible pour le moment.
+        </p>
+
+        <p class="home-links">
+            <a class="redirect" href="/">Retour à l'accueil</a>
+        </p>
+
+    </div>
+</div>
+
+</body>
+</html>

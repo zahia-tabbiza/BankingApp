@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Connexion - Application bancaire</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <script defer th:src="@{/js/app.js}"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div>
+        <a href="/login" class="logo">Mon application bancaire</a>
+    </div>
+
+    <ul class="nav-links">
+        <li><a href="/login">Accueil</a></li>
+        <li><a href="#">À propos</a></li>
+    </ul>
+
+    <div class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+</nav>
+
+<div class="login-container" x-data="loginData()">
+
+    <h1>Connexion</h1>
+    <p>Connectez-vous à votre espace bancaire.</p>
+
+    <form class="login-form" @submit.prevent="login()">
+
+        <div>
+            <label for="login">Identifiant :</label>
+            <input
+                    type="text"
+                    id="login"
+                    x-model="loginValue"
+                    placeholder="Votre identifiant"
+                    required
+            >
+        </div>
+
+        <div>
+            <label for="password">Mot de passe :</label>
+            <input
+                    type="password"
+                    id="password"
+                    x-model="password"
+                    placeholder="Votre mot de passe"
+                    required
+            >
+        </div>
+
+        <div class="login-error" x-show="error" x-text="error"></div>
+
+        <button class="login-button" type="submit" :disabled="loading">
+            <span x-text="loading ? 'Connexion...' : 'Se connecter'"></span>
+        </button>
+
+    </form>
+
+    <div class="login-footer">
+        Pas encore de compte ?
+        <a href="/register">Créer un compte</a>
+    </div>
+
+</div>
+
+</body>
+</html>

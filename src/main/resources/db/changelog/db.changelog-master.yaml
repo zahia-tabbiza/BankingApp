@@ -25,3 +25,177 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
+
+
+  - changeSet:
+      id: 202611250001
+      author: author
+      changes:
+        - createTable:
+            tableName: account
+            columns:
+              - column:
+                  name: id
+                  type: varchar(26)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: owner_id
+                  type: varchar(26)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: balance
+                  type: double
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: type
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: name
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: account
+            baseColumnNames: owner_id
+            referencedTableName: client
+            referencedColumnNames: id
+            constraintName: fk_account_client
+
+        - createIndex:
+            tableName: account
+            indexName: idx_account_owner_id
+            columns:
+              - column:
+                  name: owner_id
+  - changeSet:
+      id: 202611260001
+      author: author
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  type: varchar(26)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: login
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: password
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+
+              - column:
+                  name: client_id
+                  type: varchar(26)
+                  constraints:
+                    nullable: false
+
+
+        - addForeignKeyConstraint:
+            baseTableName: users
+            baseColumnNames: client_id
+            referencedTableName: client
+            referencedColumnNames: id
+            constraintName: fk_users_client
+
+        - createIndex:
+            tableName: users
+            indexName: idx_users_owner_id
+            columns:
+              - column:
+                  name: client_id
+  - changeSet:
+      id: 202612010001
+      author: author
+      changes:
+        - createTable:
+            tableName: stock
+            columns:
+              - column:
+                  name: id
+                  type: varchar(26)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: symbol
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: price
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 202612010002
+      author: author
+      changes:
+        - sql:
+            sql: >
+              INSERT INTO stock (id, symbol, name, price) VALUES
+              ('01JSTK00000000000000000001', 'AAPL', 'Apple', 189.84),
+              ('01JSTK00000000000000000002', 'MSFT', 'Microsoft', 415.50),
+              ('01JSTK00000000000000000003', 'GOOGL', 'Alphabet', 171.25),
+              ('01JSTK00000000000000000004', 'AMZN', 'Amazon', 185.60),
+              ('01JSTK00000000000000000005', 'TSLA', 'Tesla', 248.40),
+              ('01JSTK00000000000000000006', 'NVDA', 'NVIDIA', 880.30),
+              ('01JSTK00000000000000000007', 'AIR', 'Airbus', 160.75),
+              ('01JSTK00000000000000000008', 'MC', 'LVMH', 790.10)
+  - changeSet:
+      id: 202612020001
+      author: author
+      changes:
+        - addColumn:
+            tableName: stock
+            columns:
+              - column:
+                  name: previous_price
+                  type: numeric(12,2)
+
+        - sql:
+            sql: >
+              UPDATE stock SET previous_price = 187.20 WHERE symbol = 'AAPL';
+              UPDATE stock SET previous_price = 418.90 WHERE symbol = 'MSFT';
+              UPDATE stock SET previous_price = 169.10 WHERE symbol = 'GOOGL';
+              UPDATE stock SET previous_price = 187.30 WHERE symbol = 'AMZN';
+              UPDATE stock SET previous_price = 252.80 WHERE symbol = 'TSLA';
+              UPDATE stock SET previous_price = 862.00 WHERE symbol = 'NVDA';
+              UPDATE stock SET previous_price = 158.40 WHERE symbol = 'AIR';
+              UPDATE stock SET previous_price = 801.50 WHERE symbol = 'MC'
+
+        - addNotNullConstraint:
+            tableName: stock
+            columnName: previous_price
+            columnDataType: numeric(12,2)

@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Comptes bancaires</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body x-data="accountData()">
+<nav class="navbar">
+    <div><a href="/" class="logo">Mon application bancaire</a></div>
+    <ul class="nav-links">
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/accounts">Mes comptes</a></li>
+        <li><a href="/stocks">Cours de bourse</a></li>
+        <li><a href="#">À propos</a></li>
+        <li><button type="button" class="nav-logout" @click="logout()">
+            Déconnexion
+        </button></li>
+    </ul>
+    <div class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+</nav>
+
+
+<div class="container">
+
+
+    <div x-show="error" x-text="error" style="color: red;"></div>
+
+    <h1>Comptes bancaires du client</h1>
+
+
+    <h2>Ajouter un compte</h2>
+
+    <div class="account-form" th:attr="x-data=|accountApp('${clientId}')|">
+        <form @submit.prevent="createAcc()">
+
+            <div class="form-group">
+                <label for="account-name">Nom</label>
+                <input id="account-name"
+                       type="text"
+                       x-model="newAcc.name"
+                       placeholder="Nom du compte"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="account-balance">Solde (€)</label>
+                <input id="account-balance"
+                       type="number"
+                       step="0.01"
+                       x-model="newAcc.balance"
+                       placeholder="Solde"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="account-type">Type</label>
+                <select id="account-type" x-model="newAcc.type" required>
+                    <option value="" disabled selected>Type de compte</option>
+                    <option value="COURANT">Courant</option>
+                    <option value="EPARGNE">Épargne</option>
+                    <option value="LIVRET_A">Livret A</option>
+                    <option value="PEA">PEA</option>
+                    <option value="PEL">PEL</option>
+                    <option value="CEL">CEL</option>
+                    <option value="LDDS">LDDS</option>
+                </select>
+            </div>
+
+            <button type="submit">+ Ajouter</button>
+
+        </form>
+    </div>
+
+
+    <h2>Liste des comptes</h2>
+    <div class="notice-subtle" x-show="loading">
+        Chargement...
+    </div>
+    <ul class="accountList" x-show="!loading && !error && accounts.length>0">
+        <template x-for="account in accounts" :key="account.id">
+            <li class="listItem"
+                x-data="{ showDelete: false }"
+                @click="showDelete = !showDelete">
+
+                <p x-text="account.name"></p>
+
+                <p x-text="Number(account.balance).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })"></p>
+
+                <p x-text="account.type"></p>
+
+                <button type="button"
+                        x-show="showDelete"
+                        class="delete-button"
+                        @click.stop="deleteAcc(account.id)">
+                    Supprimer
+                </button>
+
+
+            </li>
+        </template>
+    </ul>
+    <p class="notice-subtle" x-show="1>accounts.length && !loading && !error">
+        Pas de comptes pour ce client.
+    </p>
+</div>
+
+</body>
+</html>

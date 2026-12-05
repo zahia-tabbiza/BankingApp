@@ -1,7 +1,7 @@
 
 package com.AppliBanque.Appli.infrastructure.driving.rest;
 
-import com.AppliBanque.Appli.domain.exception.ClientAlreadyExistsException;
+import com.AppliBanque.Appli.domain.exception.*;
 import com.AppliBanque.Appli.infrastructure.driving.rest.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -14,14 +14,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
-
-
 
     // BAD REQUEST 400 - Missing or invalid fields
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -44,7 +40,25 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body(error);
     }
+    // UNAUTHORIZED 401 - User not logged in
+    @ExceptionHandler(UserNotLoggedInException.class)
+    public ResponseEntity<ErrorResponse> handleUnauthorized(
+            UserNotLoggedInException ex,
+            HttpServletRequest request) {
 
+        log.warn("Unauthorized access - Path: {}, Message: {}",
+                request.getRequestURI(), ex.getMessage());
+
+        var error = new ErrorResponse(
+                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                ex.getMessage(),
+                Instant.now()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(error);
+    }
     // NOT FOUND 404 - Wrong route
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(
@@ -66,7 +80,44 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.NOT_FOUND)
                 .body(error);
     }
+    // NOT FOUND 404 - Client doesn't exist
+    @ExceptionHandler(ClientDoesntExistException.class)
+    public ResponseEntity<ErrorResponse> handleClientDoesntExist(
+            ClientDoesntExistException ex,
+            HttpServletRequest request) {
 
+        log.warn("Client with the ID {} doesn't exist, Message: {}",
+                request.getRequestURI(), ex.getMessage());
+
+        var error = new ErrorResponse(
+                HttpStatus.NOT_FOUND.getReasonPhrase(),
+                ex.getMessage(),
+                Instant.now()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(error);
+    }
+    // FORBIDDEN 403 - User doesn't have permission
+    @ExceptionHandler(UserUnauthorizedException.class)
+    public ResponseEntity<ErrorResponse> handleForbidden(
+            UserUnauthorizedException ex,
+            HttpServletRequest request) {
+
+        log.warn("Forbidden access - Path: {}, Message: {}",
+                request.getRequestURI(), ex.getMessage());
+
+        var error = new ErrorResponse(
+                HttpStatus.FORBIDDEN.getReasonPhrase(),
+                ex.getMessage(),
+                Instant.now()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(error);
+    }
     // METHOD NOT ALLOWED 405 - Unsupported HTTP method
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleMethodNotAllowed(
@@ -97,6 +148,26 @@ public class GlobalExceptionHandler {
             HttpServletRequest request) {
 
         log.warn("Client already exists - Path: {}, Message: {}",
+                request.getRequestURI(), ex.getMessage());
+
+        var error = new ErrorResponse(
+                HttpStatus.CONFLICT.getReasonPhrase(),
+                ex.getMessage(),
+                Instant.now()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(error);
+    }
+
+    // CONFLICT 409 - User already exists
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleUserAlreadyExists(
+            UserAlreadyExistsException ex,
+            HttpServletRequest request) {
+
+        log.warn("User already exists - Path: {}, Message: {}",
                 request.getRequestURI(), ex.getMessage());
 
         var error = new ErrorResponse(

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
-
+/*
 @Slf4j
 public class InMemoryClientRepository implements ClientRepository {
     private final List<Client> clients = new ArrayList<>();
@@ -34,6 +34,7 @@ public class InMemoryClientRepository implements ClientRepository {
 
     @Override
     public boolean existsBy(Name firstName, Name lastName) {
+        log.debug("Searches if client {} {} already exists", firstName, lastName);
         return clients.stream()
                 .anyMatch(client ->
                         client.firstName().value().equalsIgnoreCase(firstName.value())
@@ -42,3 +43,4 @@ public class InMemoryClientRepository implements ClientRepository {
 
     ;
 }
+*/

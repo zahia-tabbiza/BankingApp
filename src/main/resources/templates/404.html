@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Page introuvable - Application bancaire</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+<nav class="navbar">
+    <div><a href="/" class="logo">Mon application bancaire</a></div>
+</nav>
+
+<div class="container error-page"
+     x-data="{ seconds: 5, target: localStorage.getItem('token') ? '/index' : '/login' }"
+     x-init="setInterval(() => { if (--seconds <= 0) window.location.replace(target) }, 1000)">
+
+    <p class="error-code">404</p>
+    <h1>Page introuvable</h1>
+
+    <p class="notice-subtle">La page que vous cherchez n’existe pas ou a été déplacée.</p>
+    <p class="notice-subtle">Redirection dans <span x-text="Math.max(seconds, 0)"></span> s…</p>
+
+    <a href="/index" :href="target" class="redirect"
+       x-text="target === '/index' ? 'Retour à l’accueil' : 'Aller à la connexion'">Retour à l’accueil</a>
+</div>
+
+</body>
+</html>
